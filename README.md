@@ -2,6 +2,7 @@
 
 [![License: GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.txt)
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2023a%2B-orange.svg)]()
+[![DOI](https://zenodo.org/badge/1330848510.svg)](https://doi.org/10.5281/zenodo.21888741)
 
 A MATLAB implementation of the **material-replacement method (MRM)** for multi-material topology optimization of reinforced concrete (RC) structures. The algorithm jointly optimizes the distribution of concrete (compression) and steel reinforcement (tension) using principal stress decomposition.
 
@@ -230,7 +231,7 @@ If you use this software in your research, please cite:
   version      = {1.0.0},
   year         = {2026},
   url          = {https://github.com/wonts-wo/MRMTopRC},
-  doi          = {[Zenodo DOI]}
+  doi          = {10.5281/zenodo.21888741}
 }
 ```
 

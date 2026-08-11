@@ -12,7 +12,8 @@ authors:
   email: "jungd@korea.ac.kr"
 title: "MRMTopRC: MATLAB code for multi-material topology optimization of reinforced concrete structures"
 version: "1.0.0"
-date-released: "2026-07-03"
+date-released: "2026-08-11"
+doi: "10.5281/zenodo.21888741"
 url: "https://github.com/wonts-wo/MRMTopRC"
 repository-code: "https://github.com/wonts-wo/MRMTopRC"
 license: GPL-3.0-or-later
