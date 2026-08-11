@@ -14,7 +14,7 @@ A MATLAB implementation of the **material-replacement method (MRM)** for multi-m
 - [Usage](#usage)
 - [Examples](#examples)
 - [Citing](#citing)
-- [Adapted Open-Source Code](#adapted-open-source-code)
+- [Adapted Educational Code](#adapted-educational-code)
 - [License](#license)
 - [Contact](#contact)
 
@@ -257,7 +257,7 @@ The underlying SIMP topology optimization framework follows:
 This work was conducted at the Smart Structure Research Laboratory,
 Korea University, under the supervision of Prof. Donghyuk Jung.
 
-## Adapted Open-Source Code
+## Adapted Educational Code
 
 The vectorized finite-element kernel of `src/MRMTopRC.m` (the sparse
 `sparse(iK,jK,sK)` assembly and the DOF-index arrays) and the unit-element
@@ -281,7 +281,7 @@ v3.0 or later (GPL-3.0-or-later)**. See [LICENSE.txt](LICENSE.txt).
 The vectorized 88-line finite element kernel adapted from `top88.m` (Andreassen et al.,
 2011) originates from the DTU TopOpt educational codes and is retained with
 attribution, as described in
-[Adapted Open-Source Code](#adapted-open-source-code) above and in
+[Adapted Educational Code](#adapted-educational-code) above and in
 [THIRD_PARTY_NOTICE.md](THIRD_PARTY_NOTICE.md).
 
 ## Contact

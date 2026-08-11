@@ -2,7 +2,7 @@
 
 MRMTopRC is licensed under the **GNU General Public License v3.0 or later
 (GPL-3.0-or-later)**. Portions of the source are **adapted** from third-party
-open-source educational code, credited below and marked in-file at the adapted
+educational reference code, credited below and marked in-file at the adapted
 locations.
 
 ## Adapted: the 88-line / 99-line topology optimization codes (DTU TopOpt)
@@ -29,6 +29,11 @@ cases, two-material stiffness mixing, principal-stress modification factors,
 phase update, convergence handling, and visualization — is original to this
 work.
 
-The DTU codes above are published "for educational purposes." The adapted
-portions are used here with attribution; their reuse does not imply endorsement
-by the original authors.
+The DTU codes above are published by their authors "for educational purposes,"
+with the in-file notice that "the authors reserve all rights." They are not
+released under an OSI-approved open-source license. The adapted portions are
+therefore used here under those educational-use terms, with attribution, and are
+**not** relicensed: the GPL-3.0-or-later license of MRMTopRC applies to the
+original contributions of this work, while the adapted snippets remain subject
+to the original authors' terms. Reuse here does not imply endorsement by the
+original authors.
