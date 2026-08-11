@@ -1,0 +1,41 @@
+# MATLAB autosave and backup files
+*.asv
+*.m~
+*.mlx.bak
+*.autosave
+
+# MATLAB binary data
+*.mat
+*.fig
+
+# Optimization result folders (auto-generated at runtime)
+MRM_lc*/
+MRMTopRC_ex*/
+MRMTopRC_lc*/
+results_temp/
+
+# Manuscript / paper working folder (not for the code repository)
+paper/
+
+# Local (non-public) work folder holding paper/, run outputs, review docs
+_작업자료(비공개)/
+
+# Video outputs (large binary files)
+*.mp4
+*.avi
+*.gif
+
+# Packaged distribution archives (build artifacts; use GitHub Releases instead)
+*.zip
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+
+# Claude Code local settings (personal, not for public repo)
+.claude/settings.local.json

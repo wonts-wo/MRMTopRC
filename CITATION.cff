@@ -1,0 +1,98 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+- family-names: "Choi"
+  given-names: "Jaehee"
+  affiliation: "Korea University"
+  email: "wogmlmm@korea.ac.kr"
+  orcid: "https://orcid.org/0009-0004-4079-6434"
+- family-names: "Jung"
+  given-names: "Donghyuk"
+  affiliation: "Korea University"
+  email: "jungd@korea.ac.kr"
+title: "MRMTopRC: MATLAB code for multi-material topology optimization of reinforced concrete structures"
+version: "1.0.0"
+date-released: "2026-07-03"
+url: "https://github.com/wonts-wo/MRMTopRC"
+repository-code: "https://github.com/wonts-wo/MRMTopRC"
+license: GPL-3.0-or-later
+keywords:
+  - topology optimization
+  - Material-Replacement Method
+  - MRM
+  - reinforced concrete
+  - MATLAB
+  - SIMP
+  - structural optimization
+abstract: >
+  A MATLAB implementation of the Material-Replacement Method (MRM) for multi-material
+  topology optimization of reinforced concrete structures. The algorithm
+  simultaneously optimizes element density (x) and material phase (phi) using
+  Optimality Criteria updates, with principal stress-based tension-compression
+  decomposition to distinguish concrete and steel reinforcement roles.
+preferred-citation:
+  type: article
+  authors:
+  - family-names: "Choi"
+    given-names: "Jaehee"
+    affiliation: "Korea University"
+    email: "wogmlmm@korea.ac.kr"
+  - family-names: "Kim"
+    given-names: "Hongin"
+    affiliation: "Korea University"
+  - family-names: "Sung"
+    given-names: "Minsoo"
+    affiliation: "Ohio University"
+  - family-names: "Jung"
+    given-names: "Donghyuk"
+    affiliation: "Korea University"
+  title: "MRMTopRC: An open-source MATLAB code for multi-material topology optimization of reinforced concrete structures"
+  journal: "SoftwareX"
+  year: 2026
+  doi: "[DOI — add after publication]"
+references:
+  - type: book
+    authors:
+    - family-names: "Gaganelis"
+      given-names: "Georgios"
+    - family-names: "Mark"
+      given-names: "Peter"
+    - family-names: "Forman"
+      given-names: "Patrick"
+    title: "Optimization Aided Design: Reinforced Concrete"
+    publisher:
+      name: "John Wiley & Sons"
+    year: 2022
+    isbn: "978-3-433-03345-1"
+  - type: article
+    authors:
+    - family-names: "Sigmund"
+      given-names: "Ole"
+    title: "A 99 line topology optimization code written in MATLAB"
+    journal: "Structural and Multidisciplinary Optimization"
+    volume: 21
+    issue: 2
+    start: 120
+    end: 127
+    year: 2001
+    doi: "10.1007/s001580050176"
+  - type: article
+    authors:
+    - family-names: "Andreassen"
+      given-names: "Erik"
+    - family-names: "Clausen"
+      given-names: "Anders"
+    - family-names: "Schevenels"
+      given-names: "Mattias"
+    - family-names: "Lazarov"
+      given-names: "Boyan S."
+    - family-names: "Sigmund"
+      given-names: "Ole"
+    title: "Efficient topology optimization in MATLAB using 88 lines of code"
+    journal: "Structural and Multidisciplinary Optimization"
+    volume: 43
+    issue: 1
+    start: 1
+    end: 16
+    year: 2011
+    doi: "10.1007/s00158-010-0594-7"

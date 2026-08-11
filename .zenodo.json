@@ -1,0 +1,40 @@
+{
+    "description": "<p>A MATLAB implementation of the Material-Replacement Method (MRM) for multi-material topology optimization of reinforced concrete (RC) structures. The algorithm simultaneously optimizes element density and material phase using Optimality Criteria, with principal stress-based tension–compression decomposition to distinguish the roles of concrete and steel reinforcement.</p>",
+    "license": "GPL-3.0-or-later",
+    "title": "MRMTopRC: MATLAB code for multi-material topology optimization of reinforced concrete structures",
+    "version": "1.0.0",
+    "upload_type": "software",
+    "creators": [
+        {
+            "name": "Choi, Jaehee",
+            "affiliation": "Korea University",
+            "orcid": "0009-0004-4079-6434"
+        },
+        {
+            "name": "Jung, Donghyuk",
+            "affiliation": "Korea University"
+        }
+    ],
+    "access_right": "open",
+    "keywords": [
+        "topology optimization",
+        "Material-Replacement Method",
+        "reinforced concrete",
+        "MATLAB",
+        "SIMP",
+        "structural optimization",
+        "multi-material"
+    ],
+    "related_identifiers": [
+        {
+            "identifier": "https://github.com/wonts-wo/MRMTopRC",
+            "relation": "isSupplementTo",
+            "scheme": "url"
+        }
+    ],
+    "references": [
+        "Gaganelis G, Mark P, Forman P (2022) Optimization Aided Design: Reinforced Concrete. John Wiley & Sons. ISBN 978-3-433-03345-1",
+        "Sigmund O (2001) A 99 line topology optimization code written in MATLAB. Structural and Multidisciplinary Optimization 21(2):120-127. doi:10.1007/s001580050176",
+        "Andreassen E, Clausen A, Schevenels M, Lazarov BS, Sigmund O (2011) Efficient topology optimization in MATLAB using 88 lines of code. Structural and Multidisciplinary Optimization 43(1):1-16. doi:10.1007/s00158-010-0594-7"
+    ]
+}
