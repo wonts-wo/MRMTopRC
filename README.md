@@ -36,7 +36,7 @@ Two design fields are optimized jointly:
 - Principal stress-based tension–compression decomposition
 - Six predefined structural examples (simply-supported beam, MBB, L-shaped cantilever, cantilever, arch bridge, bi-material multi-span girder)
 - Optimality Criteria (OC) update for both density and phase variables
-- Convergence metrics: MOD_x, MOD_φ, TCE (Tension–Compression Error)
+- Convergence metrics: MOD_x, MOD_ϕ, TCE (Tension–Compression Error)
 - Vectorized sparse finite element assembly (88-line style, Andreassen et al. 2011), `conv2` sensitivity filter, analytical principal stress
 
 ## Repository Structure
@@ -49,24 +49,29 @@ MRMTopRC/
 │   ├── lk.m                          Element stiffness matrices (KEc, KEs)
 │   └── B0.m                          Strain-displacement matrix (Q4 element)
 │
-├── examples/                         Example run scripts (load-case demos + validation reproductions)
+├── examples/                         Run scripts of Ex1–Ex6
 │   ├── run_Ex1_simple_beam.m         Ex1 simply-supported beam, center load
 │   ├── run_Ex2_mbb.m                 Ex2 MBB beam
 │   ├── run_Ex3_Lshape.m              Ex3 L-shaped cantilever
 │   ├── run_Ex4_cantilever.m          Ex4 cantilever, single tip load
 │   ├── run_Ex5_arch_bridge.m         Ex5 RC arch bridge
-│   ├── run_Ex6_multispan_girder.m    Ex6 bi-material multi-span girder
-│   ├── run_validation_mesh_filter.m  Validation: mesh / filter study (Gaganelis Fig. 4.12)
-│   ├── run_validation_Eratio.m       Validation: Young's-modulus-ratio study (Gaganelis Fig. 4.11a)
-│   └── run_validation_volume.m       Validation: volume-ratio study (Gaganelis Fig. 4.10)
+│   └── run_Ex6_multispan_girder.m    Ex6 bi-material multi-span girder
 │
-├── results/                          Output figure per example (Ex6 = paper Fig. 3)
+├── validation/                       Reproduction scripts of the checks in the paper, one folder per check
+│   ├── README.md                     Index: paper section, script, values in the paper
+│   ├── Gaganelis2020/                Sec. 3.2: parameter studies against Gaganelis (2020)
+│   ├── top88/                        Sec. 3.3: single-material limit against the 88-line code
+│   ├── FDM/                          Sec. 3.3: sensitivities against central finite differences
+│   ├── Cai2011/                      Sec. 3.3: benchmarks of Cai (2011), panels of Fig. 6
+│   └── timing/                       Sec. 2.3: runtimes and time shares (Table 4)
+│
+├── results/                          Output figure per example (Ex6 = paper Fig. 2)
 │   ├── Ex1_final.png                 Ex1 output
 │   ├── Ex2_final.png                 Ex2 output
 │   ├── Ex3_final.png                 Ex3 output
 │   ├── Ex4_final.png                 Ex4 output
 │   ├── Ex5_final.png                 Ex5 output
-│   ├── Ex6_final.png                 Ex6 output (paper Fig. 3)
+│   ├── Ex6_final.png                 Ex6 output (paper Fig. 2)
 │   └── README.md                     File map
 │
 ├── docs/                             Supplementary documentation
@@ -165,7 +170,7 @@ MRMTopRC_ex{N}_n{nelx}x{nely}_v{volfrac}_p{penal}_r{rmin}/
 
 Saved files include:
 - `final_result.png` / `.fig` — optimized material layout with boundary-condition and load overlay
-- `convergence_graphs.png` / `.fig` — compliance, MOD_x, MOD_φ, and TCE histories
+- `convergence_graphs.png` / `.fig` — compliance, MOD_x, MOD_ϕ, and TCE histories
 - `results.mat` — design fields (x, phi), convergence histories, timing, and material ratios
 
 ## Examples
@@ -185,13 +190,15 @@ of Ex2 that reproduce textbook benchmark figures).
 | `run_Ex5_arch_bridge.m` | RC arch bridge | Gaganelis, Mark & Forman (2022), Example 4.16 |
 | `run_Ex6_multispan_girder.m` | Bi-material multi-span girder | Gaganelis, Mark & Forman (2022), Example 4.14 |
 
-**Validation reproductions.** Parameter studies of Ex2 that reproduce the quantitative benchmark figures of Gaganelis (2020):
+**Validation.** The checks reported in the paper are reproduced by the scripts in `validation/`, one folder per check (index: `validation/README.md`):
 
-| Script | Reproduces | Compared quantity |
-|--------|-----------|-------------------|
-| `run_validation_mesh_filter.m` | Fig. 4.12 (mesh / filter-radius study) | compliance c |
-| `run_validation_Eratio.m` | Fig. 4.11a (Young's-modulus-ratio sweep) | compression fraction V_c |
-| `run_validation_volume.m` | Fig. 4.10 (volume-ratio sweep) | discreteness MOD_x / MOD_φ / TCE |
+| Folder | Paper | Check |
+|--------|-------|-------|
+| `validation/Gaganelis2020/` | Section 3.2 | Parameter studies of Ex2 against Gaganelis (2020), Figs. 4.10–4.12 |
+| `validation/top88/` | Section 3.3 | Single-material limit against the 88-line code |
+| `validation/FDM/` | Section 3.3 | Sensitivities against central finite differences |
+| `validation/Cai2011/` | Section 3.3 | Benchmarks of Cai (2011), panels of Fig. 6 |
+| `validation/timing/` | Section 2.3 | Runtimes and time shares of the solver steps (Table 4) |
 
 ```matlab
 % --- Load-case demos ---
@@ -202,10 +209,11 @@ run('examples/run_Ex5_arch_bridge.m');
 % Ex6 bi-material multi-span girder (physical E, free-phase roadway slab)
 run('examples/run_Ex6_multispan_girder.m');
 
-% --- Validation reproductions (Gaganelis, 2020) ---
-run('examples/run_validation_mesh_filter.m');  % Fig. 4.12 (compliance c)
-run('examples/run_validation_Eratio.m');       % Fig. 4.11a (fraction V_c)
-run('examples/run_validation_volume.m');       % Fig. 4.10 (MOD / TCE)
+% --- Validation (see validation/README.md) ---
+run('validation/Gaganelis2020/run_validation_mesh_filter.m');  % Gaganelis (2020), Fig. 4.12
+run('validation/top88/run_top88_snapshots.m');                 % 88-line code, single-material limit
+run('validation/FDM/run_validation_FDM.m');                    % central finite differences
+run('validation/Cai2011/run_validation_Cai.m');                % Cai (2011), panels of Fig. 6
 ```
 
 ## Sample Outputs
@@ -228,7 +236,7 @@ If you use this software in your research, please cite:
 @misc{Choi2026MRMTopRC,
   author       = {Choi, Jaehee and Jung, Donghyuk},
   title        = {{MRMTopRC: MATLAB code for multi-material topology optimization of reinforced concrete structures}},
-  version      = {1.0.0},
+  version      = {1.1.0},
   year         = {2026},
   url          = {https://github.com/wonts-wo/MRMTopRC},
   doi          = {10.5281/zenodo.21888741}

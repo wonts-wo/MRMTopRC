@@ -57,7 +57,9 @@ See `docs/examples.md` for boundary condition details.
 | Constant | Value | Description |
 |----------|-------|-------------|
 | `x_min` | 0.001 | Minimum element density (void threshold) |
+| `phi_min` | 0.001 | Lower bound of the phase variable |
 | `mu` | 0.2 | OC move limit (density and phase updates) |
+| `s` | 100 | Step parameter of the phase update |
 | `Rmin_val` | 1e-6 | Minimum value for weighting factors R_e^c, R_e^s |
 | phase damping | 0.5 | Relaxation factor for the phase update (`phi <- 0.5*(phi_new + phi)`) — suppresses phase oscillation |
 | `chg_tol` | 5e-4 | Convergence tolerance on the mean absolute design change |

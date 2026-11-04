@@ -1,4 +1,4 @@
-function [x_out, phi_out, c_out] = MRMTopRC(nelx, nely, volfrac, penal, rmin, example, opts)
+function [x_out, phi_out, c_out, info_out] = MRMTopRC(nelx, nely, volfrac, penal, rmin, example, opts)
 % MRMTOPRC  Vectorized 88-line-style multi-material (MRM) topology optimization for RC.
 %
 %   Main entry point (Ex1–Ex6). Combines the four vectorized operations of
@@ -7,7 +7,7 @@ function [x_out, phi_out, c_out] = MRMTopRC(nelx, nely, volfrac, penal, rmin, ex
 %     - `sparse(iK, jK, sK)` triplet assembly of the global stiffness matrix
 %     - `conv2`-based sensitivity filter (no nested loops)
 %     - Analytical 2 x 2 principal stress / strain (no per-element `eig`)
-%     - Vectorized OC updates for both x and φ
+%     - Vectorized OC updates for both x and ϕ
 %
 %   Examples 1-6:
 %     1 = center point load  (simply supported beam)
@@ -36,6 +36,15 @@ function [x_out, phi_out, c_out] = MRMTopRC(nelx, nely, volfrac, penal, rmin, ex
 %     x_out   final density map (nely x nelx)
 %     phi_out final phase map   (nely x nelx)
 %     c_out   final compliance
+%     info_out  (validation/) design and load of the last analysis and histories:
+%               x_eval, phi_eval, U, F, loop, c_hist, cbar_hist
+%
+%   Optional switches (struct opts, never supplied by the Ex1-6 run scripts;
+%   used by the scripts in validation/): E_c, E_s, nu_c, nu_s (material
+%   properties), mrm_off (modification factors set to one), phi_fix (phase
+%   held at a value), problem (loaddofs, loadvals, fixeddofs, fixed_solid,
+%   fixed_void), chg_tol and max_loop (stopping), no_plot, no_damp, rmin_phi,
+%   tag (suffix of the result folder).
 %
 %   Results are automatically archived to
 %     MRMTopRC_ex{N}_n{nelx}x{nely}_v{volfrac}_p{penal}_r{rmin}/
@@ -103,6 +112,9 @@ end
 % Gaganelis 2020 Fig. 4.11). Never supplied by the Ex1-6 example calls.
 if isfield(opts, 'E_c') && ~isempty(opts.E_c); E_c = opts.E_c; end
 if isfield(opts, 'E_s') && ~isempty(opts.E_s); E_s = opts.E_s; end
+if isfield(opts, 'nu_c') && ~isempty(opts.nu_c); nu_c = opts.nu_c; end
+if isfield(opts, 'nu_s') && ~isempty(opts.nu_s); nu_s = opts.nu_s; end
+mrm_off = isfield(opts, 'mrm_off') && ~isempty(opts.mrm_off) && opts.mrm_off;
 Rmin_val = 1e-6;
 x_min    = 0.001;
 
@@ -187,6 +199,13 @@ switch example
         cn = (nely+1)*(nelx/2) + (nely/2 + 1);    % central node
         F(2*cn) = -1;
 end
+% Optional user-defined loads and supports (validation/ only)
+has_prob = isfield(opts, 'problem') && ~isempty(opts.problem);
+if has_prob
+    F = sparse(ndof, 1);
+    F(opts.problem.loaddofs) = opts.problem.loadvals;
+    fixeddofs = opts.problem.fixeddofs(:)';
+end
 nLC = size(F, 2);
 U   = zeros(ndof, nLC);
 freedofs = setdiff(1:ndof, fixeddofs);
@@ -211,6 +230,11 @@ elseif example == 6
     % space lies above the deck and no void region is prescribed.
     fixed_solid(nely, :) = true;
 end
+if has_prob
+    fixed_solid = false(nely, nelx); fixed_void = false(nely, nelx);
+    if isfield(opts.problem, 'fixed_solid'), fixed_solid = opts.problem.fixed_solid; end
+    if isfield(opts.problem, 'fixed_void'),  fixed_void  = opts.problem.fixed_void;  end
+end
 has_solid = any(fixed_solid(:));
 has_void  = any(fixed_void(:));
 
@@ -230,6 +254,12 @@ if has_void
     end
 end
 
+% Optional switches (validation/ only)
+phi_fix = [];
+if isfield(opts, 'phi_fix') && ~isempty(opts.phi_fix); phi_fix = opts.phi_fix; phi(:) = phi_fix; end
+skip_plot = isfield(opts, 'no_plot') && ~isempty(opts.no_plot) && opts.no_plot;
+want_info = nargout > 3;
+
 %% ── RESULT FOLDER ──────────────────────────────────────────────────────
 folder_name = sprintf('MRMTopRC_ex%d_n%dx%d_v%.2f_p%.0f_r%.1f', ...
                       example, nelx, nely, volfrac, penal, rmin);
@@ -248,15 +278,19 @@ MODx_hist   = [];
 MODphi_hist = [];
 TCE_hist    = [];
 vol_hist    = [];
+cbar_hist   = [];   % objective of Cai (2011), filled only when info_out is requested
 t_fe = 0; t_sens = 0; t_oc = 0;
 loop = 0; change = 1;
 converged = false; chg_tol = 5e-4;   % (B) mean-change stopping (robust to sparse phase oscillation)
+if isfield(opts, 'chg_tol') && ~isempty(opts.chg_tol); chg_tol = opts.chg_tol; end
+max_loop = 500;
+if isfield(opts, 'max_loop') && ~isempty(opts.max_loop); max_loop = opts.max_loop; end
 
 fprintf('  Iter    c         Vol    MODx    MODphi   TCE     chg\n');
 fprintf('  %s\n', repmat('-', 1, 60));
 
 %% ── MAIN OPTIMIZATION LOOP ─────────────────────────────────────────────
-while ~converged && loop < 500
+while ~converged && loop < max_loop
     loop = loop + 1;
 
     % 1. FE ANALYSIS (vectorized sparse assembly)
@@ -310,9 +344,11 @@ while ~converged && loop < 500
     den(abs(den) < 1e-30) = 1e-30;
     Rc = max(Rmin_val, reshape(Ec_e./den, nely, nelx));
     Rs = max(Rmin_val, reshape(Et_e./den, nely, nelx));
+    if mrm_off, Rc(:) = 1; Rs(:) = 1; end   % single-material SIMP limit (validation/ only)
 
     dc = -penal * x.^(penal-1) .* (phi.*Rc.*ce_c + (1-phi).*Rs.*ce_s);
     He =  x.^penal             .* (Rc.*ce_c - Rs.*ce_s);
+    x_eval = x; phi_eval = phi;   % design of this analysis (info_out)
 
     % Sensitivity filter via conv2
     dc = conv2(dc.*x, h, 'same') ./ Hs ./ max(x_min, x);
@@ -359,6 +395,7 @@ while ~converged && loop < 500
     if has_void
         x_new(fixed_void) = x_min;
     end
+    if ~isempty(phi_fix), phi_new(:) = phi_fix; end
 
     change = max(max(abs(x_new(:) - x(:))), max(abs(phi_new(:) - phi(:))));
 
@@ -383,6 +420,9 @@ while ~converged && loop < 500
     end
 
     c_hist(end+1)      = c;             %#ok<AGROW>
+    if want_info   % objective of Cai (2011): energy weighted by the modification factors
+        cbar_hist(end+1) = sum(sum(x_eval.^penal .* (phi_eval.*Rc.*ce_c + (1-phi_eval).*Rs.*ce_s))); %#ok<AGROW>
+    end
     MODx_hist(end+1)   = MODx*100;      %#ok<AGROW>
     MODphi_hist(end+1) = MODphi*100;    %#ok<AGROW>
     TCE_hist(end+1)    = TCE*100;       %#ok<AGROW>
@@ -397,7 +437,7 @@ end
 t_total = toc(t_start);
 fprintf('  %s\n', repmat('-', 1, 60));
 fprintf('  Converged at iter %d in %.2f s\n', loop, t_total);
-fprintf('    FE assembly : %5.2f s (%4.1f%%)\n', t_fe,   100*t_fe/t_total);
+fprintf('    FE analysis : %5.2f s (%4.1f%%)\n', t_fe,   100*t_fe/t_total);
 fprintf('    Sensitivity : %5.2f s (%4.1f%%)\n', t_sens, 100*t_sens/t_total);
 fprintf('    OC update   : %5.2f s (%4.1f%%)\n', t_oc,   100*t_oc/t_total);
 
@@ -413,7 +453,7 @@ res = struct('x', x, 'phi', phi, 'nelx', nelx, 'nely', nely, ...
              'c_hist', c_hist, 'MODx_hist', MODx_hist, ...
              'MODphi_hist', MODphi_hist, 'TCE_hist', TCE_hist, ...
              't_total', t_total, 'folder_name', folder_name);
-plot_MRM(res);
+if ~skip_plot, plot_MRM(res); end
 %% ── SAVE RESULTS.MAT ───────────────────────────────────────────────────
 save(fullfile(folder_name, 'results.mat'), ...
      'x', 'phi', 'c_hist', 'MODx_hist', 'MODphi_hist', 'TCE_hist', ...
@@ -426,6 +466,10 @@ fprintf('  Saved: %s\n', folder_name);
 if nargout > 0; x_out   = x;   end
 if nargout > 1; phi_out = phi; end
 if nargout > 2; c_out   = c;   end
+if nargout > 3
+    info_out = struct('x_eval', x_eval, 'phi_eval', phi_eval, 'U', U, 'F', F, 'loop', loop, ...
+                      'c_hist', c_hist, 'cbar_hist', cbar_hist);
+end
 end
 
 %% ── LOCAL: vectorized OC update for x ──────────────────────────────────

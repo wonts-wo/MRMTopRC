@@ -18,13 +18,19 @@ formulation (concrete/steel allocation) presented in:
 > *Optimization Aided Design: Reinforced Concrete.*
 > John Wiley & Sons. ISBN: 978-3-433-03345-1
 
+> **Gaganelis, G. (2020).**
+> *Ultra-light Hybrid Concrete-Steel Beams.*
+> Shaker Verlag.
+
+Equation numbers below (Eq. 4.xx) refer to Gaganelis (2020).
+
 The reference textbook provides the full theoretical treatment of topology optimization
 tailored for reinforced concrete, including:
 
 - Linear-elastic two-material (concrete + steel) continuum model, discretized with bilinear Q4 elements
 - Principal stress-based tension–compression decomposition
-- Phase variable phi for material-replacement distinction
-- Optimality Criteria update schemes for density x and phase phi
+- Phase variable ϕ for material-replacement distinction
+- Optimality Criteria update schemes for density x and phase ϕ
 
 The underlying SIMP framework follows the classical formulation of:
 
@@ -46,7 +52,7 @@ filter) follows the 88-line style of:
 This repository implements the original MRM formulation with the following additions:
 
 - Six predefined examples covering common RC structural scenarios
-- Result figures: final material layout (with BC/load overlay) and convergence history (compliance, MOD_x, MOD_φ, TCE)
+- Result figures: final material layout (with BC/load overlay) and convergence history (compliance, MOD_x, MOD_ϕ, TCE)
 - Vectorized sparse finite element assembly and `conv2`-based sensitivity filter (88-line style)
 - Structured documentation and example scripts
 
@@ -57,10 +63,11 @@ This repository implements the original MRM formulation with the following addit
 The MRM topology optimization minimizes structural compliance subject to a volume constraint:
 
 ```
-minimize  c = U^T K U
-subject to  V(x) = volfrac * nelx * nely
-            x_min <= x_e <= 1
-            0 <= phi_e <= 1
+minimize    c(x, phi) = U^T K(x, phi) U = F^T U
+subject to  K(x, phi) U = F
+            (1/N) * sum_e x_e <= beta              (beta = volfrac, N = nelx * nely)
+            x_min   <= x_e   <= 1                  (x_min   = 0.001)
+            phi_min <= phi_e <= 1                  (phi_min = 0.001)
 ```
 
 Two design variables per element are updated simultaneously:
@@ -68,97 +75,127 @@ Two design variables per element are updated simultaneously:
 | Variable | Role |
 |----------|------|
 | x_e | Relative density — controls material presence (SIMP) |
-| phi_e | Phase variable — controls concrete/steel allocation |
+| phi_e | Phase variable — controls concrete/steel allocation (1 = concrete, 0 = steel) |
 
 ## Element Stiffness
 
 The element stiffness matrix combines concrete and steel contributions weighted by phi:
 
 ```
-K_e = x_e^p * (phi_e * KEc + (1 - phi_e) * KEs)
+K_e = x_e^p * (phi_e * K_e^c + (1 - phi_e) * K_e^s)
 ```
 
-where `p` is the SIMP penalization exponent (default: 3).
+where `p` is the SIMP penalization exponent (default: 3), and K_e^c and K_e^s are the
+element stiffness matrices of concrete and steel (`KEc`, `KEs` returned by `lk.m`).
 
 ## Principal Stress Decomposition
 
-For each element, the strain field is computed from the displacement vector:
+For each element, the strain at the element centre is computed from the element displacement vector:
 
 ```
-epsilon = B * U_e
+epsilon = B * u_e
 ```
 
-Principal stresses (sigma_1, sigma_2) are obtained from the stress tensor via eigendecomposition. Each principal component is classified as compression (sigma < 0) or tension (sigma > 0), and material weighting factors are assigned:
+Principal stresses (sigma_1, sigma_2) and strains (epsilon_1, epsilon_2) are obtained from the
+stress and strain tensors. The compressive and tensile strain energies and the modification
+factors are
 
-- **R_e^c**: proportion of compression strain energy → concrete weight
-- **R_e^s**: proportion of tension strain energy → steel weight
+```
+psi^- = sum over sigma_j < 0 of sigma_j * epsilon_j
+psi^+ = sum over sigma_j > 0 of sigma_j * epsilon_j
+
+R_e^c = psi^- / (psi^- + psi^+)      (concrete, compression)
+R_e^s = psi^+ / (psi^- + psi^+)      (steel, tension)
+```
+
+with a lower bound of 1e-6 on R_e^c and R_e^s.
 
 ## Sensitivity Computation
 
-The sensitivity of compliance with respect to density x_e:
+The sensitivities of the compliance are
 
 ```
-dc/dx_e = -p * x_e^(p-1) * U_e^T * (phi_e*R_e^c*KEc + (1-phi_e)*R_e^s*KEs) * U_e
+dc/dx_e   = -p * x_e^(p-1) * (phi_e * q_e^c + (1 - phi_e) * q_e^s)
+dc/dphi_e = -x_e^p * (q_e^c - q_e^s)
+
+q_e^c = u_e^T * K_e^c * u_e,   q_e^s = u_e^T * K_e^s * u_e
 ```
 
-The sensitivity with respect to phase phi_e:
+where q_e^c and q_e^s are the element compliances computed with the stiffness matrices of
+solid concrete and solid steel. MRM multiplies the concrete and steel terms by the
+modification factors, which gives the modified density quantity d_e (`dc` in the code) and
+the phase indicator H_e (`He` in the code):
 
 ```
-dc/dphi_e = -x_e^p * U_e^T * (R_e^c*KEc - R_e^s*KEs) * U_e
+d_e = -p * x_e^(p-1) * (phi_e * R_e^c * q_e^c + (1 - phi_e) * R_e^s * q_e^s)
+H_e =  x_e^p * (R_e^c * q_e^c - R_e^s * q_e^s)
 ```
 
-## Optimality Criteria Update
-
-Density update (Eq. 4.34):
-
-```
-x_e^(new) = clip( x_e * sqrt(|dc/dx_e| / lambda), [xL, xU] )
-```
-
-where lambda is found by bisection to satisfy the volume constraint, and xL, xU are move limits.
-
-Phase update (two-case form, Gaganelis Eq. 4.44). Unlike the density, the phase
-carries no volume constraint (no Lagrange multiplier); it is driven by the sign
-of the phase sensitivity `He = x_e^p * u_e' (R_e^c*KE_c - R_e^s*KE_s) u_e`:
-
-```
-phi_e^(new) = (s*He + 1) * phi_e        if He > 0
-phi_e^(new) = phi_e / |s*He - 1|        if He < 0
-```
-
-then clipped to the move limits [(1-m)*phi_e, (1+m)*phi_e] intersected with
-[phi_min, 1], where s is a step size. (No `mu` / Lagrange multiplier is used.)
+Setting both modification factors to one recovers d_e = dc/dx_e and H_e = -dc/dphi_e.
 
 ## Sensitivity Filter
 
-A linear hat filter suppresses checkerboard patterns:
+A linear hat filter is applied to the modified density quantity only (H_e is not filtered):
 
 ```
-dc_filtered_e = sum_j(w_j * dc_j) / sum_j(w_j)
+d~_e = sum_i(w_ei * x_i * d_i) / ( max(x_min, x_e) * sum_i(w_ei) )
+w_ei = max(0, r - Delta(e,i))
 ```
 
-where w_j = max(0, rmin - dist(e,j)) over elements within radius rmin.
+where r = `rmin` is the filter radius and Delta(e,i) is the centre-to-centre distance between
+elements e and i, in element units.
+
+## Optimality Criteria Update
+
+Density update (standard SIMP OC, Eq. 4.34):
+
+```
+x_e^(new) = max(x_L, min(x_U, x_e * sqrt(|d~_e| / lambda)))
+x_L = max((1 - mu) * x_e, x_min),   x_U = min((1 + mu) * x_e, 1)
+```
+
+where lambda is found by bisection to satisfy the volume constraint and mu = 0.2 is the
+move limit.
+
+Phase update (Eqs. 4.41 and 4.43). Unlike the density, the phase carries no volume
+constraint (no Lagrange multiplier); the candidate follows the sign of H_e:
+
+```
+phi_e^cand = (s*H_e + 1) * phi_e        if H_e > 0
+phi_e^cand = phi_e / |s*H_e - 1|        if H_e < 0
+phi_e^cand = phi_e                      if H_e = 0
+```
+
+with the step parameter s = 100. The candidate is clipped to the same relative move limit
+mu = 0.2 and then relaxed:
+
+```
+phi_e^L   = max((1 - mu) * phi_e, phi_min),   phi_e^U = min((1 + mu) * phi_e, 1)
+phi_e^new = ( phi_e + max(phi_e^L, min(phi_e^U, phi_e^cand)) ) / 2
+```
+
+The relaxation (`phi <- 0.5*(phi_new + phi)`) suppresses the oscillation of near-boundary
+elements that flip between concrete and steel.
 
 ## Convergence
 
-Phase-variable updates use relaxation damping (`phi <- 0.5*(phi_new + phi)`) to
-suppress the oscillation of near-boundary elements that flip between concrete and
-steel. The iteration stops when the **mean absolute change** of the design
-variables falls below a tolerance (or at a 500-iteration cap):
+After at least 20 iterations, the iteration stops when the **mean absolute change** of the
+design variables falls below a tolerance (or at a 500-iteration cap):
 
 ```
-mean( |x_new - x| , |phi_new - phi| ) < 5e-4
+delta = ( sum_e |x_e^new - x_e| + sum_e |phi_e^new - phi_e| ) / (2N) < tol = 5e-4
 ```
 
 The mean (rather than the max/L-infinity) change is used because a few
 persistently oscillating elements would otherwise keep an L-infinity criterion
-above tolerance indefinitely.
+above tolerance indefinitely. Gaganelis (2020) stops on the largest density change
+(Eq. 4.44).
 
 Three additional quality metrics are tracked, logged, and plotted each iteration
 (they are reported, not used as the stopping condition):
 
 | Metric | Formula | Meaning |
 |--------|---------|---------|
-| MOD_x | mean(2*x*(1-x)) | density discreteness (0 = crisp solid/void) |
-| MOD_φ | mean(2*phi*(1-phi)) | phase discreteness |
-| TCE | Tension–Compression Error (Eq. 4.47) | fraction of material with mismatched phase |
+| MOD_x | (4/N) * sum_e (x_e - x_min)*(1 - x_e) / (1 - x_min) | density discreteness (0% = crisp solid/void, 100% = entirely intermediate); Eq. 4.45, normalized by (1 - x_min) |
+| MOD_ϕ | 4 * sum_e x_e*phi_e*(1 - phi_e) / sum_e x_e | phase discreteness, weighted by the element density (Eq. 4.46) |
+| TCE | Tension–Compression Error (Eqs. 4.47–4.48) | density-weighted fraction of material assigned against the element's stress sign, taken here as the sign of psi^+ - psi^- |

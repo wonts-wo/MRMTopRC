@@ -23,6 +23,7 @@ locations.
 | Vectorized DOF-index arrays (`nodenrs`, `edofVec`, `edofMat`, `iK`, `jK`) and the `sparse(iK,jK,sK)` assembly | `src/MRMTopRC.m` | Reused nearly verbatim from top88.m |
 | Optimality-Criteria bisection update structure | `src/MRMTopRC.m` (`oc_x`) | Same algorithm skeleton, rewritten |
 | Plane-stress Q4 element-stiffness coefficients + symmetric permutation assembly | `src/lk.m` | `lk` coefficient form of top99.m, generalized to two materials |
+| Single-material reference of the 88-line code (element stiffness matrix, sensitivity filter, OC update), used only for the comparison in `validation/top88/` | `validation/top88/top88_ref.m` | Follows top88.m closely |
 
 All other content — the material-replacement method (MRM) formulation, load
 cases, two-material stiffness mixing, principal-stress modification factors,

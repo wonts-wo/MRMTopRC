@@ -6,9 +6,11 @@ function run_final_all()
 %
 % Copyright (c) 2026 Jaehee Choi, Korea University
 
-proj = pwd;
+% Run from any folder; the outputs are written next to this file.
+here = fileparts(mfilename('fullpath'));
+proj = fileparts(fileparts(here));   % validation/Gaganelis2020 -> repository root
 addpath(fullfile(proj,'src'));
-outdir = fullfile(proj,'validation_Gaganelis2020');
+outdir = here;
 if ~exist(outdir,'dir'); mkdir(outdir); end
 cd(outdir);
 cleanup = onCleanup(@() cd(proj));

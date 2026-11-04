@@ -36,6 +36,3 @@ desktop.ini
 # IDE
 .vscode/
 .idea/
-
-# Claude Code local settings (personal, not for public repo)
-.claude/settings.local.json

@@ -2,7 +2,7 @@
     "description": "<p>A MATLAB implementation of the Material-Replacement Method (MRM) for multi-material topology optimization of reinforced concrete (RC) structures. The algorithm simultaneously optimizes element density and material phase using Optimality Criteria, with principal stress-based tension–compression decomposition to distinguish the roles of concrete and steel reinforcement.</p>",
     "license": "GPL-3.0-or-later",
     "title": "MRMTopRC: MATLAB code for multi-material topology optimization of reinforced concrete structures",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "upload_type": "software",
     "creators": [
         {

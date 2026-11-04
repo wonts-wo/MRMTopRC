@@ -1,6 +1,6 @@
 # Sample Outputs
 
-This folder contains one output figure per example script in `examples/`. Ex6 appears in the SoftwareX paper as Fig. 3; the remaining cases are additional demonstrations.
+This folder contains one output figure per example script in `examples/`. Ex6 appears in the SoftwareX paper as Fig. 2; the remaining cases are additional demonstrations.
 
 | File | Source script | Paper figure | Description |
 |------|---------------|--------------|-------------|
@@ -9,7 +9,7 @@ This folder contains one output figure per example script in `examples/`. Ex6 ap
 | `Ex3_final.png`      | `examples/run_Ex3_Lshape.m`            | —      | Ex3 — L-shaped cantilever with enforced passive void, final material distribution |
 | `Ex4_final.png`      | `examples/run_Ex4_cantilever.m`        | —      | Ex4 — cantilever with single tip load, final material distribution |
 | `Ex5_final.png`      | `examples/run_Ex5_arch_bridge.m`       | —      | Ex5 — RC arch bridge (Example 4.16) with physical properties, final material distribution |
-| `Ex6_final.png`      | `examples/run_Ex6_multispan_girder.m`  | Fig. 3 | Ex6 — bi-material multi-span girder (Example 4.14), free-phase roadway slab |
+| `Ex6_final.png`      | `examples/run_Ex6_multispan_girder.m`  | Fig. 2 | Ex6 — bi-material multi-span girder (Example 4.14), free-phase roadway slab |
 
 ## Regenerating
 

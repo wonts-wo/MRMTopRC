@@ -164,9 +164,9 @@ MRMTopRC(200, 40, 0.20, 3, 1.5, 6);
 
 - **Domain**: 100 m × 20 m composite river bridge → **200 × 40 elements** (a_e = 0.5 m)
 - **Spans**: three fields — outer 20 m + midspan 60 m + outer 20 m
-- **Supports**: **four fixed bearings** (pinned, u_x = u_y = 0) below the slab at x = 0, 20, 80, 100 m → node columns 1, 0.2·nelx+1, 0.8·nelx+1, nelx+1
+- **Supports**: four bearings below the slab at x = 0, 20, 80, 100 m → node columns 1, 0.2·nelx+1, 0.8·nelx+1, nelx+1; a **pin** at x = 0 (u_x = u_y = 0) and **rollers** at the other three (u_y = 0), as in Fig. 4.25 of the reference
 - **Load**: uniform distributed load pushing the roadway slab (bottom row) downward
-- **Fixed regions**: bottom row held as **fixed-solid** roadway slab — density fixed at 1, **but phase (φ) is free** so the slab may be steel (tension zones, e.g. midspan) or concrete (compression zones, e.g. outer fields). No void region: the whole design space lies above the slab.
+- **Fixed regions**: bottom row held as **fixed-solid** roadway slab — density fixed at 1, **but phase (ϕ) is free** so the slab may be steel (tension zones, e.g. midspan) or concrete (compression zones, e.g. outer fields). No void region: the whole design space lies above the slab.
 - **Material properties**: physical — E_c = 40 000 MPa, E_s = 200 000 MPa, ν_c = 0.20, ν_s = 0.30
 - **Reference**: Gaganelis, Mark & Forman (2022), Example 4.14
 - **Expected result**: a concrete compression arch spanning the midspan, roadway suspended by steel ties, concrete pylon-like struts above the intermediate bearings.
@@ -175,9 +175,9 @@ MRMTopRC(200, 40, 0.20, 3, 1.5, 6);
       ┌───────────────────────────────────────────┐
       │              (design space above)          │
       │   ↓  ↓  ↓  ↓  ↓  ↓  ↓  ↓  ↓  ↓  ↓  ↓  ↓     │  UDL on roadway slab
-      │═══════════════════════════════════════════│  ← slab (fixed solid, φ free)
+      │═══════════════════════════════════════════│  ← slab (fixed solid, ϕ free)
       ▲            ▲                 ▲            ▲
      x=0        x=20 m            x=80 m       x=100 m
-     pin          pin               pin          pin      (four fixed bearings)
+     pin         roller            roller       roller   (1 pin + 3 rollers)
      |◄─ 20 m ──►|◄────── 60 m ─────►|◄─ 20 m ──►|
 ```

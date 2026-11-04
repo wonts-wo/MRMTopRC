@@ -35,19 +35,19 @@ Compression (concrete) `E_c=1, ν_c=0.2`, tension (steel) `E_s=4, ν_s=0.3`
 - **c error 1.4–3.5 % (mean 2.3 %).** Mesh refinement decreases c; a larger filter
   radius increases c. Both trends are reproduced.
 
-## Table 2. Objective c — filter-radius grid r_x × r_φ (Fig. 4.13)
+## Table 2. Objective c — filter-radius grid r_x × r_ϕ (Fig. 4.13)
 
 **c (this work / Gaganelis):**
 
-| r_x ＼ r_φ | 1.5 | 3.0 | 4.5 |
+| r_x ＼ r_ϕ | 1.5 | 3.0 | 4.5 |
 |---|---|---|---|
 | **1.5** | 160.3 / 155.7 (+3.0 %) | 161.3 / 154.9 (+4.1 %) | 165.1 / 155.5 (+6.2 %) |
 | **3.0** | 174.4 / 171.0 (+2.0 %) | 174.9 / 171.7 (+1.8 %) | 175.4 / 172.2 (+1.8 %) |
 | **4.5** | 203.0 / 195.8 (+3.7 %) | 203.8 / 195.8 (+4.1 %) | 204.7 / 196.1 (+4.4 %) |
 
 - c depends **strongly on the density filter r_x** (down each column) and is
-  **nearly independent of the phase filter r_φ** (each row ≈ constant), quantitatively
-  reproducing the original authors' finding that r_φ is negligible.
+  **nearly independent of the phase filter r_ϕ** (each row ≈ constant), quantitatively
+  reproducing the original authors' finding that r_ϕ is negligible.
 
 ## Table 3. Material fraction V_c — modulus-ratio dependence, simple beam (Fig. 4.11a)
 
@@ -64,7 +64,7 @@ Compression (concrete) `E_c=1, ν_c=0.2`, tension (steel) `E_s=4, ν_s=0.3`
 
 ## Table 4. Density/phase discreteness — volume-ratio sweep (Fig. 4.10)
 
-| β | MOD_x (this / Gag.) | MOD_φ (this / Gag.) | TCE (this / Gag.) |
+| β | MOD_x (this / Gag.) | MOD_ϕ (this / Gag.) | TCE (this / Gag.) |
 |---|---|---|---|
 | 0.10 | 14.34 / 17.70 | 1.06 / 0.20 | 1.54 / 0.20 |
 | 0.30 | 10.26 / 11.10 | 0.69 / 0.10 | 1.52 / 0.30 |
@@ -74,7 +74,7 @@ Compression (concrete) `E_c=1, ν_c=0.2`, tension (steel) `E_s=4, ν_s=0.3`
 
 - **MOD_x agrees within 3.4 %p.** The layout change with increasing volume ratio
   (sparse truss to dense struts) is reproduced identically
-  (see `montage_Fig4.10_final.png`). MOD_φ and TCE are slightly higher at low
+  (see `montage_Fig4.10_final.png`). MOD_ϕ and TCE are slightly higher at low
   volume ratios.
 
 ## Table 5. Material fraction V_c — fixed-end square beam (Fig. 4.11b) *[bifurcation-sensitive example]*
@@ -104,7 +104,7 @@ Compression (concrete) `E_c=1, ν_c=0.2`, tension (steel) `E_s=4, ν_s=0.3`
 > compliance c agreed with the original values within **1.4–3.5 %** across the full
 > range of mesh (60×20–240×80) and filter radius (1.5–6.0) (Tables 1–2), reproducing
 > the decrease of c with mesh refinement, the increase of c with the density filter
-> radius r_x, and the negligible influence of the phase filter radius r_φ. The
+> radius r_x, and the negligible influence of the phase filter radius r_ϕ. The
 > compression-material volume fraction V_c agreed within **1.5 %p** over the
 > modulus-ratio range E_c/E_s=1/10–10/1 (Table 3), and in the volume-ratio sweep
 > (Table 4) the density discreteness metric MOD_x agreed within 3.4 %p. For the
@@ -117,10 +117,11 @@ Compression (concrete) `E_c=1, ν_c=0.2`, tension (steel) `E_s=4, ν_s=0.3`
 
 ---
 
-*Generated files:* `comparison_final.csv` (all values, Excel-readable),
-`validation_combined_final.png` (combined a–d full-beam figure, Figs. 4.11a/4.11b/4.12/4.13),
+*Files in this folder:* `comparison_final.csv` (all values, Excel-readable),
 `montage_Fig4.10_final.png` (Fig. 4.10 volume-ratio sweep),
 `montage_Fig4.12_final.png` (Fig. 4.12 standalone, mesh × filter 3×2),
 `montage_Fig4.11a_final.png` (Fig. 4.11a standalone, modulus-ratio sweep V_c).
-Reproduction scripts: `run_final_all.m` (full), `run_fig412.m` / `run_fig411a.m`
-(standalone) — shipped default with damping ON.
+Reproduction scripts: `run_final_all.m` (full set, also writes the combined figure
+`validation_combined_final.png`), and `run_validation_mesh_filter.m`,
+`run_validation_Eratio.m`, `run_validation_volume.m` (Figs. 4.12, 4.11a and 4.10)
+— shipped default with damping ON.

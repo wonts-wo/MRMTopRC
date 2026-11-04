@@ -3,7 +3,7 @@ function plot_MRM(res)
 %   Visualization is isolated from MRMTopRC so the solver file stays
 %   algorithm-focused (88-line style). Produces, inside res.folder_name:
 %     final_result.png / .fig       — final material distribution + BC/load overlay
-%     convergence_graphs.png / .fig — compliance, MOD_x, MOD_φ, TCE histories
+%     convergence_graphs.png / .fig — compliance, MOD_x, MOD_ϕ, TCE histories
 %
 %   res is a struct with fields:
 %     x, phi              final density / phase maps (nely x nelx)

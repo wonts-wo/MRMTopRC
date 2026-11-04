@@ -1,18 +1,19 @@
 function run_validation_volume()
 % RUN_VALIDATION_VOLUME
 %   Validation reproduction (paper Section 3.2). Simple-beam volume-ratio sweep;
-%   discreteness metrics MOD_x / MOD_φ / TCE compared with
+%   discreteness metrics MOD_x / MOD_ϕ / TCE compared with
 %   Gaganelis (2020), Fig. 4.10. Parameter study of Ex2 (MBB simple
 %   beam). Layout shown as full beams (half-symmetry model mirrored).
 %   Damping ON = shipped default.
-%   Output: validation_Gaganelis2020/montage_Fig4.10_final.png
+%   Output: validation/Gaganelis2020/montage_Fig4.10_final.png
 %
 % SPDX-License-Identifier: GPL-3.0-or-later
 % Copyright (C) 2026 Jaehee Choi, Donghyuk Jung, Korea University
 
-proj = fileparts(fileparts(mfilename('fullpath')));   % .../examples -> project root
+here = fileparts(mfilename('fullpath'));
+proj = fileparts(fileparts(here));   % validation/Gaganelis2020 -> repository root
 addpath(fullfile(proj,'src'));
-outdir = fullfile(proj,'validation_Gaganelis2020');
+outdir = here;
 if ~exist(outdir,'dir'); mkdir(outdir); end
 cd(outdir);
 cleanup = onCleanup(@() cd(proj));
