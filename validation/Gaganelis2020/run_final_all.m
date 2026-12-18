@@ -1,7 +1,7 @@
 function run_final_all()
 % RUN_FINAL_ALL  Final validation set in the FIXED configuration
 %   (phase relaxation damping ON = shipped default + phase filter), then render
-%   the full-beam combined figure, the Fig. 4.10 montage, and the CSV.
+%   the full-beam combined figure, a one-row strip of the Fig. 4.10 layouts (strip_Fig4.10_final.png), and the CSV.
 %   Simple-beam (Ex2) layouts are mirrored across the symmetry edge to full beams.
 %
 % Copyright (c) 2026 Jaehee Choi, Korea University
@@ -107,7 +107,7 @@ title(pd_,'(d) Simple beam - filter-radius grid r_\chi \times r_\phi (Fig. 4.13)
 exportgraphics(fig,'validation_combined_final.png','Resolution',220);
 close(fig);
 
-% ---- Fig. 4.10 montage (volume-ratio sweep) -----------------------------
+% ---- Fig. 4.10 strip (volume-ratio sweep) -----------------------------
 seq10 = {'fin_b010','\beta=0.10';'fin_b030','\beta=0.30';'fin_b050','\beta=0.50';'fin_b070','\beta=0.70';'fin_b090','\beta=0.90'};
 f10 = figure('Color','w','Position',[60 60 1500 360],'Visible','off');
 t10 = tiledlayout(f10,1,5,'TileSpacing','tight','Padding','compact');
@@ -126,7 +126,7 @@ for k=1:size(seq10,1)
         seq10{k,2}, r.MODx, r.bMODx, r.MODphi, r.bMODphi, r.TCE, r.bTCE);
     title(ax,lab,'FontSize',8,'FontWeight','normal');
 end
-exportgraphics(f10,'montage_Fig4.10_final.png','Resolution',220);
+exportgraphics(f10,'strip_Fig4.10_final.png','Resolution',220);   % one-row strip; the montage is written by run_validation_volume.m
 close(f10);
 
 disp('ALL_DONE_FINAL');

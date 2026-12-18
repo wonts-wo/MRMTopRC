@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.2.0] - 2026-12-18
+
+### Added
+- `validation/FDM/run_validation_FDM.m`: finite-difference check of all elements at two designs and a step-size study (`FDM_all_elements` and `FDM_step_size`, `.png` and `.emf`)
+- `validation/convergence/`: stopping status, continued runs with and without relaxation, compliance histories and runs with the modification factors set to one for Tables 4 and 5 (`run_convergence_check.m`), and the continued run for β = 0.1 (`run_beta010_continued.m`)
+- Input checks in `MRMTopRC`: Ex1 and Ex7 require an even `nelx` (Ex7 also an even `nely`), `phi_min` must lie between 0 and 1, and a warning is given when a low `volfrac` can meet Eq. (8) in the first iteration
+
+### Changed
+- Stopping test (Eq. (8)): largest density change in one update at most 0.01, as in Gaganelis (2020, Eq. 4.44) and the 88-line code, instead of the mean change of the densities and phases. The results of Ex1–Ex6 and of Tables 4 and 5, the figures in `results/` and the runtimes in `examples/run_Ex*.m` were updated
+- `MRMTopRC` reports whether a run met Eq. (8) or stopped at the iteration limit, and stores `converged`, `chg_x_hist`, `chg_mean_hist` and `chg_max_hist` in `results.mat` and `info_out`
+- Optional phase filter of `validation/Gaganelis2020/` (`rmin_phi`): distance-weighted average without density weighting, Eq. (4.25) of Gaganelis (2020); Ex1–Ex6 do not use it
+- The header of `MRMTopRC.m` states which design each history value and output belongs to
+- `validation/top88/`: both codes stop on the same largest density change; `top88_ref` returns whether its stopping test was met
+- `validation/Gaganelis2020/`: montages and `VALIDATION_SUMMARY.md` regenerated with this version; `run_final_all.m` writes its one-row Fig. 4.10 layout strip to `strip_Fig4.10_final.png`
+- `validation/Cai2011/`: output panels renamed `Fig7a`–`Fig7d`, the figure number in the revised paper
+- EMF files are written only on Windows
+
 ## [1.1.0] - 2026-11-04
 
 ### Added

@@ -54,16 +54,19 @@ See `docs/examples.md` for boundary condition details.
 
 ## Internal Constants (not exposed as arguments)
 
+The constants marked *opts* can be changed through the optional struct `opts`
+(seventh argument), which the run scripts of Ex1–Ex6 do not use.
+
 | Constant | Value | Description |
 |----------|-------|-------------|
 | `x_min` | 0.001 | Minimum element density (void threshold) |
-| `phi_min` | 0.001 | Lower bound of the phase variable |
+| `phi_min` | 0.001 | Lower bound of the phase variable (*opts*) |
 | `mu` | 0.2 | OC move limit (density and phase updates) |
 | `s` | 100 | Step parameter of the phase update |
 | `Rmin_val` | 1e-6 | Minimum value for weighting factors R_e^c, R_e^s |
-| phase damping | 0.5 | Relaxation factor for the phase update (`phi <- 0.5*(phi_new + phi)`) — suppresses phase oscillation |
-| `chg_tol` | 5e-4 | Convergence tolerance on the mean absolute design change |
-| `max_iter` | 500 | Maximum number of OC iterations (safety cap) |
+| phase relaxation | 0.5 | Relaxation of the phase update (`phi <- 0.5*(phi_new + phi)`), which halves the change of the phase in each update (switched off by *opts* `no_damp`) |
+| `chg_tol` | 0.01 | Tolerance on the largest density change in one update, Eq. (8) (Gaganelis Eq. 4.44, as in the 88-line code) (*opts*) |
+| `max_loop` | 500 | Iteration limit; a run that reaches it is reported as stopped at the limit (*opts*) |
 | `E_c` (Ex1–Ex4) | 1 | Concrete elastic modulus (normalized) |
 | `E_s` (Ex1–Ex4) | 4 | Steel elastic modulus (normalized, ratio ~ E_s / E_c physical) |
 | `E_c` (Ex5) | 42,000 | Concrete elastic modulus (MPa, Example 4.16) |

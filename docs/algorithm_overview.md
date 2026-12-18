@@ -179,17 +179,18 @@ elements that flip between concrete and steel.
 
 ## Convergence
 
-After at least 20 iterations, the iteration stops when the **mean absolute change** of the
-design variables falls below a tolerance (or at a 500-iteration cap):
+The iteration stops when the **largest density change** in one update is at most a
+tolerance, as in Gaganelis (2020, Eq. 4.44) and the 88-line code, or at a cap of
+500 iterations:
 
 ```
-delta = ( sum_e |x_e^new - x_e| + sum_e |phi_e^new - phi_e| ) / (2N) < tol = 5e-4
+max_e |x_e^new - x_e| <= tol = 0.01
 ```
 
-The mean (rather than the max/L-infinity) change is used because a few
-persistently oscillating elements would otherwise keep an L-infinity criterion
-above tolerance indefinitely. Gaganelis (2020) stops on the largest density change
-(Eq. 4.44).
+A run that reaches the cap is reported as stopped at the iteration limit, not as
+converged. The phase is not part of the test. The histories of the largest density
+change (`chg_x_hist`), of the mean change of x and phi (`chg_mean_hist`) and of the
+largest change of x or phi (`chg_max_hist`) are written to `results.mat`.
 
 Three additional quality metrics are tracked, logged, and plotted each iteration
 (they are reported, not used as the stopping condition):

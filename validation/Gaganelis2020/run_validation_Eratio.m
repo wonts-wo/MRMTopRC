@@ -1,10 +1,10 @@
 function run_validation_Eratio()
 % RUN_VALIDATION_ERATIO
 %   Validation reproduction (paper Section 3.2). Simple-beam Young's-modulus-
-%   ratio sweep; compression-material fraction Vc compared with
+%   ratio sweep; concrete volume fraction Vc compared with
 %   Gaganelis (2020), Fig. 4.11a. Parameter study of Ex2 (MBB simple
 %   beam). Layout shown as full beams (half-symmetry model mirrored).
-%   Damping ON = shipped default.
+%   Phase relaxation on (default).
 %   Output: validation/Gaganelis2020/montage_Fig4.11a_final.png + .emf
 %
 % SPDX-License-Identifier: GPL-3.0-or-later
@@ -59,7 +59,7 @@ for i=1:n; yy=ySub-i*rowH; plot(ax0,[x0 xR],[yy yy],'Color',gc,'LineWidth',LW); 
 
 % ---- header row ----
 text(ax0,(x0+xH)/2,(yTop+ySub)/2,{'{\itE}_{c}/{\itE}_{s}'},'Interpreter','tex','HorizontalAlignment','center','VerticalAlignment','middle','FontName',FONT,'FontSize',25,'FontWeight','bold');
-text(ax0,(xH+xR)/2,(yTop+ySub)/2,'Optimized layout and compression-material fraction {\itV}_{c}','Interpreter','tex','HorizontalAlignment','center','VerticalAlignment','middle','FontName',FONT,'FontSize',24,'FontWeight','bold');
+text(ax0,(xH+xR)/2,(yTop+ySub)/2,'Optimized layout and concrete volume fraction {\itV}_{c}','Interpreter','tex','HorizontalAlignment','center','VerticalAlignment','middle','FontName',FONT,'FontSize',24,'FontWeight','bold');
 
 % ---- rows ----
 for k=1:n
@@ -86,10 +86,10 @@ end
 % text() objects, not annotation textboxes: a textbox re-wraps its string to the
 % box width using the active renderer's font metrics, so the EMF (vector) export
 % breaks lines differently from the PNG and the extra lines spill out of the box.
-text(ax0,0.5,0.972,'Simple-beam benchmark: compression-material fraction versus modulus ratio', ...
+text(ax0,0.5,0.972,'Simple-beam benchmark: concrete volume fraction versus modulus ratio', ...
     'Interpreter','tex','HorizontalAlignment','center','VerticalAlignment','middle', ...
     'FontName',FONT,'FontSize',26,'FontWeight','bold');
-text(ax0,0.5,0.923,{'{\itV}_{c} = compression-material (concrete) volume fraction (%);    {\itE}_{c}, {\itE}_{s} = compression / tension material moduli.', ...
+text(ax0,0.5,0.923,{'{\itV}_{c} = concrete volume fraction (%);    {\itE}_{c}, {\itE}_{s} = Young''s moduli of concrete and steel;', ...
                     'Reference = Gaganelis (2020), Fig. 4.11a.'}, ...
     'Interpreter','tex','HorizontalAlignment','center','VerticalAlignment','middle', ...
     'FontName',FONT,'FontSize',19,'FontWeight','normal');
@@ -111,5 +111,5 @@ function save_montage(fig,base)
 %   so MATLAB would not append one and the file would be written without it.
 set(fig,'Renderer','painters');
 exportgraphics(fig,[base '.png'],'Resolution',220);
-exportgraphics(fig,[base '.emf'],'ContentType','vector');
+if ispc, exportgraphics(fig,[base '.emf'],'ContentType','vector'); end   % EMF is Windows only
 end

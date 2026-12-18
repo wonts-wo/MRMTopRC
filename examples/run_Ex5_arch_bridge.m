@@ -11,7 +11,7 @@
 %                        nu_c = 0.20, nu_s = 0.30.
 %   The solver automatically applies stiffness-ratio normalization
 %   (E_c -> 1, E_s -> E_s / E_c) to keep OC bisection numerically stable.
-%   Runtime: about 8 s for the optimization loop on the test machine of
+%   Runtime: about 33 s for the optimization loop on the test machine of
 %            the paper (Table 4); plotting and saving the results take a
 %            few seconds more.
 %

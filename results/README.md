@@ -13,4 +13,4 @@ This folder contains one output figure per example script in `examples/`. Ex6 ap
 
 ## Regenerating
 
-Each PNG is produced automatically by the corresponding example script. After running an example, the script creates a time-stamped folder in the current working directory (e.g., `MRMTopRC_ex1_n240x40_v0.30_p3_r1.5/`) that contains `final_result.png`, `convergence_graphs.png`, and related outputs. Copy the relevant PNG into this folder with the target filename above.
+Each PNG is produced automatically by the corresponding example script. After running an example, the solver creates a folder named from the inputs in the current working directory (e.g., `MRMTopRC_ex1_n240x40_v0.30_p3_r1.5/`) that contains `final_result.png`, `convergence_graphs.png`, and related outputs. Copy the relevant PNG into this folder with the target filename above.

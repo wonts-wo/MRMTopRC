@@ -5,7 +5,7 @@ function run_validation_mesh_filter()
 %   Gaganelis (2020), Fig. 4.12.
 %   This is a parameter study of Ex2 (MBB simple beam), not a
 %   new example. Layout shown as full beams (half-symmetry model mirrored).
-%   Damping ON = shipped default.
+%   Phase relaxation on (default).
 %   Output: validation/Gaganelis2020/montage_Fig4.12_final.png
 %
 % Run from anywhere (path resolved relative to this file).
@@ -135,5 +135,5 @@ function save_montage(fig,base)
 %   so MATLAB would not append one and the file would be written without it.
 set(fig,'Renderer','painters');
 exportgraphics(fig,[base '.png'],'Resolution',220);
-exportgraphics(fig,[base '.emf'],'ContentType','vector');
+if ispc, exportgraphics(fig,[base '.emf'],'ContentType','vector'); end   % EMF is Windows only
 end

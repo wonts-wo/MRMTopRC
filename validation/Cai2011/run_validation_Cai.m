@@ -1,7 +1,7 @@
 function run_validation_Cai
 % RUN_VALIDATION_CAI  Material assignment checked with the two benchmarks of
 % Cai (2011), Struct Multidisc Optim 43:827-835 (paper Section 3.3, third
-% paragraph, and Fig. 6).
+% paragraph, and Fig. 7).
 %   The phase is fixed to steel (phi = 0) or to concrete (phi = 1), so that only
 %   the tensile or the compressive part of the element energy drives the density
 %   update, as in the tension-only and compression-only formulations of Cai.
@@ -12,8 +12,8 @@ function run_validation_Cai
 %                  uniform load on a non-design solid row at mid-height.
 %     Benchmark 2: 40 x 40 elements, volume fraction 0.20, clamped edges,
 %                  couple around the centre.
-%   Output (next to this file): Fig6a-d_*.png and .emf, the four panels of
-%   Fig. 6 (red: compression-preferring material, blue: tension-preferring
+%   Output (next to this file): Fig7a-d_*.png and .emf, the four panels of
+%   Fig. 7 (red: compression-preferring material, blue: tension-preferring
 %   material, white: void), and the mean density difference between the two
 %   layouts of benchmark 2 after mirroring (paper: 2.3e-15).
 %
@@ -44,10 +44,10 @@ nR = nodenrs2(ci, cj+1); nL = nodenrs2(ci, cj-1); nT = nodenrs2(ci-1, cj); nB = 
 prob2 = struct('loaddofs', [2*nR, 2*nL, 2*nT-1, 2*nB-1], 'loadvals', [1 -1 -1 1], ...
                'fixeddofs', [2*edge-1, 2*edge]);
 
-cases = {'Fig6a_benchmark1_tension',     nelx, nely, vf,   prob1, 0, 16
-         'Fig6b_benchmark1_compression', nelx, nely, vf,   prob1, 1, 16
-         'Fig6c_benchmark2_tension',     n2,   n2,   0.20, prob2, 0, 28
-         'Fig6d_benchmark2_compression', n2,   n2,   0.20, prob2, 1, 28};
+cases = {'Fig7a_benchmark1_tension',     nelx, nely, vf,   prob1, 0, 16
+         'Fig7b_benchmark1_compression', nelx, nely, vf,   prob1, 1, 16
+         'Fig7c_benchmark2_tension',     n2,   n2,   0.20, prob2, 0, 28
+         'Fig7d_benchmark2_compression', n2,   n2,   0.20, prob2, 1, 28};
 fprintf('\n %-30s %10s\n', 'panel', 'iterations');
 X = cell(1, 4);
 for k = 1:4

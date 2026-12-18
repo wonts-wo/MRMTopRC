@@ -4,7 +4,7 @@ function run_validation_volume()
 %   discreteness metrics MOD_x / MOD_ϕ / TCE compared with
 %   Gaganelis (2020), Fig. 4.10. Parameter study of Ex2 (MBB simple
 %   beam). Layout shown as full beams (half-symmetry model mirrored).
-%   Damping ON = shipped default.
+%   Phase relaxation on (default).
 %   Output: validation/Gaganelis2020/montage_Fig4.10_final.png
 %
 % SPDX-License-Identifier: GPL-3.0-or-later
@@ -92,11 +92,11 @@ end
 % text() objects, not annotation textboxes: a textbox re-wraps its string to the
 % box width using the active renderer's font metrics, so the EMF (vector) export
 % breaks lines differently from the PNG and the extra lines spill out of the box.
-text(ax0,0.5,0.972,'Simple-beam benchmark: discreteness metrics versus volume ratio', ...
+text(ax0,0.5,0.972,'Simple-beam benchmark: discreteness versus target volume fraction', ...
     'Interpreter','tex','HorizontalAlignment','center','VerticalAlignment','middle', ...
     'FontName',FONT,'FontSize',26,'FontWeight','bold');
-text(ax0,0.5,0.923,{'MOD_{\itx} = density discreteness;    MOD_{\phi} = phase discreteness;    TCE = tension-compression error (all in %).', ...
-                    'Reference = Gaganelis (2020), Fig. 4.10.'}, ...
+text(ax0,0.5,0.923,{'MOD_{\itx} = density discreteness;    MOD_{\phi} = phase discreteness;', ...
+                    'TCE = tension-compression error (all in %);    Reference = Gaganelis (2020), Fig. 4.10.'}, ...
     'Interpreter','tex','HorizontalAlignment','center','VerticalAlignment','middle', ...
     'FontName',FONT,'FontSize',20,'FontWeight','normal');
 
@@ -116,5 +116,5 @@ function save_montage(fig,base)
 %   so MATLAB would not append one and the file would be written without it.
 set(fig,'Renderer','painters');
 exportgraphics(fig,[base '.png'],'Resolution',220);
-exportgraphics(fig,[base '.emf'],'ContentType','vector');
+if ispc, exportgraphics(fig,[base '.emf'],'ContentType','vector'); end   % EMF is Windows only
 end

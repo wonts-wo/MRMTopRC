@@ -6,7 +6,7 @@
 %           final layout in results/.
 %
 %   Mesh 240 × 40, volume fraction 0.30, penal 3, filter radius 1.5.
-%   Runtime: about 3 s for the optimization loop on the test machine of
+%   Runtime: about 19 s for the optimization loop on the test machine of
 %            the paper (Table 4); plotting and saving the results take a
 %            few seconds more.
 %

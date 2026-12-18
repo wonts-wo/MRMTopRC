@@ -85,8 +85,10 @@ plot(1:loop, res.TCE_hist, 'Color', [0 0.6 0], 'LineWidth', 2); grid on;
 xlabel('Iteration'); ylabel('TCE (%)');
 title('Tension-Compression Error', 'FontWeight', 'bold');
 
-sgtitle(sprintf('MRMTopRC Ex%d — convergence history (%d iter, %.1f s)', ...
-                example, loop, res.t_total), 'FontWeight','bold', 'FontSize', 13);
+stop_txt = 'converged';
+if isfield(res, 'converged') && ~res.converged, stop_txt = 'stopped at the iteration limit'; end
+sgtitle(sprintf('MRMTopRC Ex%d — convergence history (%d iter, %s, %.1f s)', ...
+                example, loop, stop_txt, res.t_total), 'FontWeight','bold', 'FontSize', 13);
 saveas(fig2, fullfile(folder_name, 'convergence_graphs.png'));
 saveas(fig2, fullfile(folder_name, 'convergence_graphs.fig'));
 end

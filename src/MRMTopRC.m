@@ -35,15 +35,35 @@ function [x_out, phi_out, c_out, info_out] = MRMTopRC(nelx, nely, volfrac, penal
 %   Outputs (all optional):
 %     x_out   final density map (nely x nelx)
 %     phi_out final phase map   (nely x nelx)
-%     c_out   final compliance
+%     c_out   compliance of the last analysis (see Histories)
 %     info_out  (validation/) design and load of the last analysis and histories:
-%               x_eval, phi_eval, U, F, loop, c_hist, cbar_hist
+%               x_eval, phi_eval, U, F, loop, c_hist, cbar_hist, converged,
+%               chg_x_hist, chg_mean_hist, chg_max_hist
+%
+%   Stopping.  A run converges when the largest change of the densities in
+%   one update is at most 0.01 (Eq. 8), the criterion of Gaganelis (2020,
+%   Eq. 4.44) and of the 88-line code. A run that reaches the limit of 500
+%   iterations is reported as stopped at the limit, not as converged. The
+%   status (converged), the history of the largest density change and, for
+%   information, the histories of the mean change of x and phi and of the
+%   largest change of x or phi are written to results.mat. Eq. (8) is
+%   checked in each iteration, and a run stops at the first iteration in
+%   which it is met.
+%
+%   Histories.  In iteration k the FE analysis is made for the design before
+%   the update of that iteration. c_hist(k), TCE_hist(k) and c_out belong to
+%   this design, as the compliance printed by the 88-line code. MODx_hist(k),
+%   MODphi_hist(k), vol_hist(k), the material ratios and the returned x_out
+%   and phi_out belong to the design after the update. The returned design
+%   therefore differs from the design of c_out by the last update, whose
+%   largest density change is chg_x_hist(end).
 %
 %   Optional switches (struct opts, never supplied by the Ex1-6 run scripts;
 %   used by the scripts in validation/): E_c, E_s, nu_c, nu_s (material
 %   properties), mrm_off (modification factors set to one), phi_fix (phase
 %   held at a value), problem (loaddofs, loadvals, fixeddofs, fixed_solid,
-%   fixed_void), chg_tol and max_loop (stopping), no_plot, no_damp, rmin_phi,
+%   fixed_void), chg_tol and max_loop (stopping), phi_min (lower phase bound,
+%   default 0.001), no_plot, no_damp, rmin_phi,
 %   tag (suffix of the result folder).
 %
 %   Results are automatically archived to
@@ -141,8 +161,10 @@ ndof = 2*(nelx+1)*(nely+1);
 h  = max(0, rmin - sqrt(dx.^2 + dy.^2));
 Hs = conv2(ones(nely, nelx), h, 'same');
 
-% Optional phase-variable sensitivity filter (validation only: Fig. 4.13 r_phi
-% sweep). Default OFF -> He stays unfiltered, exactly as in the Ex1-6 examples.
+% Optional phase-indicator filter (validation only, r_phi = r as in Gaganelis [18]).
+% Average of He over the radius r_phi with the distance weights max(0, r_phi - d)
+% and without density weighting (Gaganelis Eq. 4.25).
+% Default OFF -> He stays unfiltered, exactly as in the Ex1-6 examples.
 use_phi_filter = isfield(opts, 'rmin_phi') && ~isempty(opts.rmin_phi) && opts.rmin_phi > 0;
 if use_phi_filter
     rphi = opts.rmin_phi;
@@ -152,6 +174,14 @@ if use_phi_filter
 end
 
 %% ── BC AND LOAD VECTOR ─────────────────────────────────────────────────
+% Ex1 and Ex7 load the mid-span node, which exists only for an even nelx
+% (and, for Ex7, an even nely).
+if any(example == [1 7]) && mod(nelx, 2) ~= 0
+    error('MRMTopRC:oddNelx', 'Example %d requires an even nelx (got %d).', example, nelx);
+end
+if example == 7 && mod(nely, 2) ~= 0
+    error('MRMTopRC:oddNely', 'Example 7 requires an even nely (got %d).', nely);
+end
 node_lb   = nely + 1;
 node_rb   = (nely+1)*(nelx+1);
 fixeddofs = [2*node_lb-1, 2*node_lb, 2*node_rb];
@@ -239,8 +269,13 @@ has_solid = any(fixed_solid(:));
 has_void  = any(fixed_void(:));
 
 %% ── INITIALIZE ──────────────────────────────────────────────────────────
+phi_min = 0.001;                     % lower phase bound (Eq. 1)
+if isfield(opts, 'phi_min') && ~isempty(opts.phi_min); phi_min = opts.phi_min; end
+if ~(phi_min > 0 && phi_min < 1)
+    error('MRMTopRC:phiMin', 'phi_min must lie between 0 and 1 (got %g).', phi_min);
+end
 x   = repmat(volfrac, nely, nelx);
-phi = repmat(0.5,     nely, nelx);
+phi = repmat(max(0.5, phi_min), nely, nelx);   % initial phase within [phi_min, 1]
 if has_solid
     x(fixed_solid)   = 1.0;
     if example ~= 6
@@ -250,7 +285,7 @@ end
 if has_void
     x(fixed_void) = x_min;
     if example == 5
-        phi(fixed_void) = 0.5;
+        phi(fixed_void) = max(0.5, phi_min);
     end
 end
 
@@ -279,14 +314,24 @@ MODphi_hist = [];
 TCE_hist    = [];
 vol_hist    = [];
 cbar_hist   = [];   % objective of Cai (2011), filled only when info_out is requested
+chg_x_hist    = []; % largest density change per iteration (stopping test, Eq. 8)
+chg_mean_hist = []; % mean change of x and phi per iteration (information only)
+chg_max_hist  = []; % largest change of x or phi per iteration (information only)
 t_fe = 0; t_sens = 0; t_oc = 0;
 loop = 0; change = 1;
-converged = false; chg_tol = 5e-4;   % (B) mean-change stopping (robust to sparse phase oscillation)
+converged = false; chg_tol = 0.01;   % largest density change (Eq. 8; Gaganelis Eq. 4.44, 88-line code)
 if isfield(opts, 'chg_tol') && ~isempty(opts.chg_tol); chg_tol = opts.chg_tol; end
 max_loop = 500;
 if isfield(opts, 'max_loop') && ~isempty(opts.max_loop); max_loop = opts.max_loop; end
+% With the relative move limit of 20%, the first update changes the densities
+% by at most 0.2*volfrac, so a very low volfrac can meet Eq. (8) at once.
+if 0.2*volfrac <= chg_tol
+    warning('MRMTopRC:lowVolfrac', ['volfrac = %g: the first density update is at most %g, ' ...
+            'so Eq. (8) with chg_tol = %g can be met in the first iteration. Use a smaller chg_tol.'], ...
+            volfrac, 0.2*volfrac, chg_tol);
+end
 
-fprintf('  Iter    c         Vol    MODx    MODphi   TCE     chg\n');
+fprintf('  Iter    c         Vol    MODx    MODphi   TCE     chg_x\n');
 fprintf('  %s\n', repmat('-', 1, 60));
 
 %% ── MAIN OPTIMIZATION LOOP ─────────────────────────────────────────────
@@ -353,7 +398,7 @@ while ~converged && loop < max_loop
     % Sensitivity filter via conv2
     dc = conv2(dc.*x, h, 'same') ./ Hs ./ max(x_min, x);
     if use_phi_filter
-        He = conv2(He.*x, hphi, 'same') ./ Hsphi ./ max(x_min, x);
+        He = conv2(He, hphi, 'same') ./ Hsphi;   % Gaganelis Eq. 4.25
     end
 
     % TCE (Gaganelis Eq. 4.47 / 4.48) — aggregated over load cases
@@ -381,7 +426,7 @@ while ~converged && loop < max_loop
     % 3. OC UPDATES (vectorized)
     t0 = tic;
     x_new   = oc_x(nelx, nely, x, volfrac, dc, x_min);
-    phi_new = oc_phi(phi, He, 0.2, 100, 0.001, 1.0);
+    phi_new = oc_phi(phi, He, 0.2, 100, phi_min, 1.0);
     if ~(isfield(opts, 'no_damp') && opts.no_damp)
         phi_new = 0.5*(phi_new + phi);   % (A) relaxation damping — suppress phase oscillation (default ON)
     end
@@ -397,12 +442,12 @@ while ~converged && loop < max_loop
     end
     if ~isempty(phi_fix), phi_new(:) = phi_fix; end
 
-    change = max(max(abs(x_new(:) - x(:))), max(abs(phi_new(:) - phi(:))));
-
-    % (B) mean absolute design change: sparse oscillating elements are diluted,
-    %     so this settles smoothly even when the L-inf change does not.
+    % Stopping test (Eq. 8): largest density change, as in Gaganelis (2020,
+    % Eq. 4.44) and the 88-line code. The other two measures are recorded only.
+    change_x    = max(abs(x_new(:) - x(:)));
+    change      = max(change_x, max(abs(phi_new(:) - phi(:))));
     change_mean = (sum(abs(x_new(:) - x(:))) + sum(abs(phi_new(:) - phi(:)))) / (2*numel(x));
-    converged   = (loop >= 20) && (change_mean < chg_tol);
+    converged   = (change_x <= chg_tol);
 
     x   = x_new;
     phi = phi_new;
@@ -420,6 +465,9 @@ while ~converged && loop < max_loop
     end
 
     c_hist(end+1)      = c;             %#ok<AGROW>
+    chg_x_hist(end+1)    = change_x;    %#ok<AGROW>
+    chg_mean_hist(end+1) = change_mean; %#ok<AGROW>
+    chg_max_hist(end+1)  = change;      %#ok<AGROW>
     if want_info   % objective of Cai (2011): energy weighted by the modification factors
         cbar_hist(end+1) = sum(sum(x_eval.^penal .* (phi_eval.*Rc.*ce_c + (1-phi_eval).*Rs.*ce_s))); %#ok<AGROW>
     end
@@ -428,15 +476,19 @@ while ~converged && loop < max_loop
     TCE_hist(end+1)    = TCE*100;       %#ok<AGROW>
     vol_hist(end+1)    = mean(x(:));    %#ok<AGROW>
 
-    if loop == 1 || mod(loop, 10) == 0 || change <= 0.01
+    if loop == 1 || mod(loop, 10) == 0 || converged
         fprintf('  %4d  %8.4f  %5.3f  %5.2f%%  %5.2f%%  %5.2f%%  %6.4f\n', ...
-                loop, c, mean(x(:)), MODx*100, MODphi*100, TCE*100, change);
+                loop, c, mean(x(:)), MODx*100, MODphi*100, TCE*100, change_x);
     end
 end
 
 t_total = toc(t_start);
 fprintf('  %s\n', repmat('-', 1, 60));
-fprintf('  Converged at iter %d in %.2f s\n', loop, t_total);
+if converged
+    fprintf('  Converged (Eq. 8) at iteration %d in %.2f s\n', loop, t_total);
+else
+    fprintf('  Stopped at the iteration limit (%d) without meeting Eq. (8), %.2f s\n', loop, t_total);
+end
 fprintf('    FE analysis : %5.2f s (%4.1f%%)\n', t_fe,   100*t_fe/t_total);
 fprintf('    Sensitivity : %5.2f s (%4.1f%%)\n', t_sens, 100*t_sens/t_total);
 fprintf('    OC update   : %5.2f s (%4.1f%%)\n', t_oc,   100*t_oc/t_total);
@@ -452,14 +504,14 @@ res = struct('x', x, 'phi', phi, 'nelx', nelx, 'nely', nely, ...
              'c', c, 'conc_ratio', conc_ratio, 'steel_ratio', steel_ratio, ...
              'c_hist', c_hist, 'MODx_hist', MODx_hist, ...
              'MODphi_hist', MODphi_hist, 'TCE_hist', TCE_hist, ...
-             't_total', t_total, 'folder_name', folder_name);
+             't_total', t_total, 'folder_name', folder_name, 'converged', converged);
 if ~skip_plot, plot_MRM(res); end
 %% ── SAVE RESULTS.MAT ───────────────────────────────────────────────────
 save(fullfile(folder_name, 'results.mat'), ...
      'x', 'phi', 'c_hist', 'MODx_hist', 'MODphi_hist', 'TCE_hist', ...
      'vol_hist', 'loop', 't_total', 't_fe', 't_sens', 't_oc', ...
      'conc_ratio', 'steel_ratio', 'nelx', 'nely', 'volfrac', 'penal', ...
-     'rmin', 'example');
+     'rmin', 'example', 'converged', 'chg_x_hist', 'chg_mean_hist', 'chg_max_hist');
 
 fprintf('  Saved: %s\n', folder_name);
 
@@ -468,7 +520,8 @@ if nargout > 1; phi_out = phi; end
 if nargout > 2; c_out   = c;   end
 if nargout > 3
     info_out = struct('x_eval', x_eval, 'phi_eval', phi_eval, 'U', U, 'F', F, 'loop', loop, ...
-                      'c_hist', c_hist, 'cbar_hist', cbar_hist);
+                      'c_hist', c_hist, 'cbar_hist', cbar_hist, 'converged', converged, ...
+                      'chg_x_hist', chg_x_hist, 'chg_mean_hist', chg_mean_hist, 'chg_max_hist', chg_max_hist);
 end
 end
 

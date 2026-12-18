@@ -1,10 +1,12 @@
-function [x, c, loop, KE, Uout] = top88_ref(nelx, nely, volfrac, penal, rmin, nu, xfix, movemode)
+function [x, c, loop, KE, Uout, met] = top88_ref(nelx, nely, volfrac, penal, rmin, nu, xfix, movemode, tol, maxit)
 % TOP88_REF  Independent single-material reference implementation following
 % Andreassen et al. (2011), with the simple-beam boundary conditions of Ex1.
 % Pure SIMP (Emin = 0), sensitivity filter, optimality-criteria update.
 %
 % If xfix is supplied the routine performs a single analysis of that design
-% and returns its compliance (no optimization).
+% and returns its compliance (no optimization). The optimization stops when the
+% largest density change is at most tol (default 1e-3) or after maxit
+% iterations (default 1000); met is true when the stopping test was met.
 %
 % Used only as the reference of validation/top88 (paper Section 3.3).
 % Adapted from top88.m (Andreassen et al. 2011, DTU TopOpt group) and used under
@@ -12,6 +14,8 @@ function [x, c, loop, KE, Uout] = top88_ref(nelx, nely, volfrac, penal, rmin, nu
 
 if nargin < 7, xfix = []; end
 if nargin < 8, movemode = 'abs'; end
+if nargin < 9 || isempty(tol), tol = 1e-3; end
+if nargin < 10 || isempty(maxit), maxit = 1000; end
 xmin = 0.001;
 
 % ---- element stiffness matrix (top88, E = 1) ----------------------------
@@ -60,14 +64,14 @@ if ~isempty(xfix)
     U(freedofs) = K(freedofs,freedofs)\F(freedofs);
     ce = reshape(sum((U(edofMat)*KE).*U(edofMat),2), nely, nelx);
     c  = sum(sum(x.^penal .* ce));
-    loop = 0;  Uout = U;
+    loop = 0;  Uout = U;  met = true;
     return
 end
 
 % ---- optimization --------------------------------------------------------
 x = repmat(volfrac, nely, nelx);
 loop = 0; change = 1;
-while change > 1e-3 && loop < 1000
+while change > tol && loop < maxit
     loop = loop + 1;
     sK = reshape(KE(:)*(x(:)'.^penal), 64*nelx*nely, 1);
     K  = sparse(iK,jK,sK); K = (K+K')/2;
@@ -92,4 +96,5 @@ while change > 1e-3 && loop < 1000
     x = xnew;
 end
 Uout = U;
+met = change <= tol;
 end

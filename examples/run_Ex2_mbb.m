@@ -7,7 +7,7 @@
 %           validation/Gaganelis2020/).
 %
 %   Mesh 120 × 40, volume fraction 0.30, penal 3, filter radius 1.5.
-%   Runtime: about 1.5 s for the optimization loop on the test machine of
+%   Runtime: about 9 s for the optimization loop on the test machine of
 %            the paper (Table 4); plotting and saving the results take a
 %            few seconds more.
 %

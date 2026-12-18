@@ -20,7 +20,7 @@
 %   layout is a concrete compression arch over the midspan, a steel-
 %   suspended roadway, and concrete pylon-like struts above the inner
 %   bearings.
-%   Runtime: about 5 s for the optimization loop on the test machine of
+%   Runtime: about 15 s for the optimization loop on the test machine of
 %            the paper (Table 4); plotting and saving the results take a
 %            few seconds more.
 %

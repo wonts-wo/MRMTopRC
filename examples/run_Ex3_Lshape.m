@@ -10,7 +10,7 @@
 %   Upper-right quadrant is enforced as passive void throughout the
 %   optimization.
 %   Material: E_c = 1, E_s = 4, nu_c = 0.20, nu_s = 0.30 (normalized bi-material).
-%   Runtime: about 10 s for the optimization loop on the test machine of
+%   Runtime: about 23 s for the optimization loop on the test machine of
 %            the paper (Table 4); plotting and saving the results take a
 %            few seconds more.
 %

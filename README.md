@@ -62,7 +62,8 @@ MRMTopRC/
 │   ├── Gaganelis2020/                Sec. 3.2: parameter studies against Gaganelis (2020)
 │   ├── top88/                        Sec. 3.3: single-material limit against the 88-line code
 │   ├── FDM/                          Sec. 3.3: sensitivities against central finite differences
-│   ├── Cai2011/                      Sec. 3.3: benchmarks of Cai (2011), panels of Fig. 6
+│   ├── Cai2011/                      Sec. 3.3: benchmarks of Cai (2011), panels of Fig. 7
+│   ├── convergence/                  Secs. 2.1 and 3.2: stopping status and continued runs (Tables 4 and 5)
 │   └── timing/                       Sec. 2.3: runtimes and time shares (Table 4)
 │
 ├── results/                          Output figure per example (Ex6 = paper Fig. 2)
@@ -162,7 +163,7 @@ Poisson ratios ν_c and ν_s use the ASCII `opts` field names `nu_c` and
 
 ### Output
 
-Results are automatically saved to a time-stamped folder:
+Results are saved to a folder named from the inputs (a run with the same inputs and `tag` overwrites it):
 
 ```
 MRMTopRC_ex{N}_n{nelx}x{nely}_v{volfrac}_p{penal}_r{rmin}/
@@ -175,9 +176,8 @@ Saved files include:
 
 ## Examples
 
-The `examples/` folder contains nine scripts: six **load-case demos** (one per
-predefined example) and three **validation reproductions** (parameter studies
-of Ex2 that reproduce textbook benchmark figures).
+The `examples/` folder contains the six run scripts of Ex1–Ex6, one per
+predefined example. The validation scripts are in `validation/`.
 
 **Load-case demos.**
 
@@ -197,7 +197,8 @@ of Ex2 that reproduce textbook benchmark figures).
 | `validation/Gaganelis2020/` | Section 3.2 | Parameter studies of Ex2 against Gaganelis (2020), Figs. 4.10–4.12 |
 | `validation/top88/` | Section 3.3 | Single-material limit against the 88-line code |
 | `validation/FDM/` | Section 3.3 | Sensitivities against central finite differences |
-| `validation/Cai2011/` | Section 3.3 | Benchmarks of Cai (2011), panels of Fig. 6 |
+| `validation/Cai2011/` | Section 3.3 | Benchmarks of Cai (2011), panels of Fig. 7 |
+| `validation/convergence/` | Sections 2.1 and 3.2 | Stopping status, continued runs and compliance histories (Tables 4 and 5) |
 | `validation/timing/` | Section 2.3 | Runtimes and time shares of the solver steps (Table 4) |
 
 ```matlab
@@ -213,7 +214,7 @@ run('examples/run_Ex6_multispan_girder.m');
 run('validation/Gaganelis2020/run_validation_mesh_filter.m');  % Gaganelis (2020), Fig. 4.12
 run('validation/top88/run_top88_snapshots.m');                 % 88-line code, single-material limit
 run('validation/FDM/run_validation_FDM.m');                    % central finite differences
-run('validation/Cai2011/run_validation_Cai.m');                % Cai (2011), panels of Fig. 6
+run('validation/Cai2011/run_validation_Cai.m');                % Cai (2011), panels of Fig. 7
 ```
 
 ## Sample Outputs
@@ -236,7 +237,7 @@ If you use this software in your research, please cite:
 @misc{Choi2026MRMTopRC,
   author       = {Choi, Jaehee and Jung, Donghyuk},
   title        = {{MRMTopRC: MATLAB code for multi-material topology optimization of reinforced concrete structures}},
-  version      = {1.1.0},
+  version      = {1.2.0},
   year         = {2026},
   url          = {https://github.com/wonts-wo/MRMTopRC},
   doi          = {10.5281/zenodo.21888741}
